@@ -154,6 +154,10 @@ macOS 使用 `installer/macos/install_source_dependencies.sh` 安装依赖并构
 python main.py
 ```
 
+### 管理员启动入口
+
+如需从桌面启动，可双击“启动 BandoriPet（管理员）”快捷方式，或项目根目录的 `启动BandoriPet-管理员.cmd`。该入口会通过 Windows UAC 获取管理员权限，再以 `pythonw.exe` 启动程序，授权完成后不会留下后台 CMD 窗口。
+
 ---
 
 ## 🔊 TTS 语音合成（可选）
