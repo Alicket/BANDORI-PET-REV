@@ -159,10 +159,14 @@ from bandori_live2d.live2d_click_actions import (
     normalize_click_motion_actions,
 )
 from bandori_live2d.live2d_quality import (
+    LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+    LIVE2D_GAZE_SMOOTHING_MAX_MS,
+    LIVE2D_GAZE_SMOOTHING_MIN_MS,
     LIVE2D_MOC3_VISIBLE_HEIGHT_MAX,
     LIVE2D_MOC3_VISIBLE_HEIGHT_MIN,
     LIVE2D_SCALE_MAX,
     LIVE2D_SCALE_MIN,
+    clamp_live2d_gaze_smoothing_ms,
     clamp_live2d_scale,
     clamp_moc3_visible_height,
     normalize_live2d_quality,
@@ -228,6 +232,7 @@ DATA_CONFIG_KEYS = {
         "live2d_random_actions_enabled",
         "live2d_head_tracking_enabled",
         "live2d_mutual_gaze_enabled",
+        "live2d_gaze_smoothing_ms",
         "birthday_tray_notifications_enabled",
     ),
     DATA_CATEGORY_LLM: (

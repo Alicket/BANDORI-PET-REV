@@ -11,6 +11,10 @@ from datetime import datetime
 from pathlib import Path
 from bandori_core.app_theme import BANDORI_PRIMARY
 from bandori_live2d.live2d_click_actions import normalize_click_motion_actions
+from bandori_live2d.live2d_quality import (
+    LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+    clamp_live2d_gaze_smoothing_ms,
+)
 from bandori_core.process_utils import app_base_dir, app_data_dir
 from bandori_core.reminder_core import (
     normalize_alarms,
@@ -298,6 +302,7 @@ DEFAULTS = {
     "live2d_lip_sync_max_open": 0.55,
     "live2d_head_tracking_enabled": True,
     "live2d_mutual_gaze_enabled": False,
+    "live2d_gaze_smoothing_ms": LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
     "emotion_behavior_enabled": True,
     "poke_motion": "",
     "poke_expression": "",
@@ -755,6 +760,12 @@ class ConfigManager:
         )
         self._data["llm_web_search_engine"] = _normalize_web_search_engine(
             self._data.get("llm_web_search_engine", DEFAULTS["llm_web_search_engine"])
+        )
+        self._data["live2d_gaze_smoothing_ms"] = clamp_live2d_gaze_smoothing_ms(
+            self._data.get(
+                "live2d_gaze_smoothing_ms",
+                LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+            )
         )
         if self._data.get("user_avatar_color") == "#2aabee":
             self._data["user_avatar_color"] = BANDORI_PRIMARY

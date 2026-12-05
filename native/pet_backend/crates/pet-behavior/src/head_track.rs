@@ -16,10 +16,12 @@ pub enum GazeTarget {
 #[derive(Debug, Clone, Default)]
 pub struct HeadTracker {
     drag: (f32, f32),
+    target_drag: (f32, f32),
     last_local: Option<(f32, f32)>,
     recenter_from: Option<(f32, f32)>,
     recenter_elapsed: f64,
     recentering: bool,
+    smoothing_ms: u32,
 }
 
 impl HeadTracker {
@@ -27,10 +29,50 @@ impl HeadTracker {
     pub const DEADZONE_SQ: f32 = 16.0;
     /// Recenter duration in seconds.
     pub const RECENTER_SECS: f64 = 0.3;
+    const SMOOTHING_EPSILON: f32 = 1e-4;
 
     /// Current drag value in normalized `-1..=1` coordinates.
     pub fn drag(&self) -> (f32, f32) {
         self.drag
+    }
+
+    /// Sets the additional damping time applied to mouse and mutual-gaze targets.
+    pub fn set_smoothing_ms(&mut self, smoothing_ms: u32) {
+        let next = smoothing_ms.min(500);
+        if self.smoothing_ms == next {
+            return;
+        }
+        self.smoothing_ms = next;
+        if next == 0 {
+            self.drag = self.target_drag;
+        }
+    }
+
+    fn advance_smoothing(&mut self, dt: f32) -> Option<(f32, f32)> {
+        let dx = self.target_drag.0 - self.drag.0;
+        let dy = self.target_drag.1 - self.drag.1;
+        if dx.abs() <= Self::SMOOTHING_EPSILON && dy.abs() <= Self::SMOOTHING_EPSILON {
+            self.drag = self.target_drag;
+            return None;
+        }
+        if self.smoothing_ms == 0 {
+            self.drag = self.target_drag;
+            return Some(self.drag);
+        }
+        let dt = dt.max(0.0);
+        if dt <= 0.0 {
+            return None;
+        }
+        let time_constant = self.smoothing_ms as f32 / 1000.0;
+        let weight = 1.0 - (-dt / time_constant).exp();
+        self.drag.0 += dx * weight;
+        self.drag.1 += dy * weight;
+        if (self.target_drag.0 - self.drag.0).abs() <= Self::SMOOTHING_EPSILON
+            && (self.target_drag.1 - self.drag.1).abs() <= Self::SMOOTHING_EPSILON
+        {
+            self.drag = self.target_drag;
+        }
+        Some(self.drag)
     }
 
     /// Tracks a cursor position given in this window's local pixel space.
@@ -52,19 +94,15 @@ impl HeadTracker {
         if let Some((last_x, last_y)) = self.last_local {
             let delta_sq = (cursor.0 - last_x).powi(2) + (cursor.1 - last_y).powi(2);
             if delta_sq < Self::DEADZONE_SQ && !self.recentering {
-                return None;
+                return self.advance_smoothing(ctx.dt);
             }
         }
         self.last_local = Some(cursor);
         self.recentering = false;
         self.recenter_from = None;
 
-        let drag = Self::screen_drag(ctx, point);
-        if (drag.0 - self.drag.0).abs() < 1e-4 && (drag.1 - self.drag.1).abs() < 1e-4 {
-            return None;
-        }
-        self.drag = drag;
-        Some(drag)
+        self.target_drag = Self::screen_drag(ctx, point);
+        self.advance_smoothing(ctx.dt)
     }
 
     /// Maps a physical screen point to drag.
@@ -118,12 +156,8 @@ impl HeadTracker {
         self.last_local = None;
         self.recentering = false;
         self.recenter_from = None;
-        let drag = Self::screen_drag(ctx, point);
-        if drag == self.drag {
-            return None;
-        }
-        self.drag = drag;
-        Some(drag)
+        self.target_drag = Self::screen_drag(ctx, point);
+        self.advance_smoothing(ctx.dt)
     }
 
     /// Linearly recenters over `RECENTER_SECS`; returns a new drag value while
@@ -135,6 +169,7 @@ impl HeadTracker {
         if !self.recentering {
             self.recentering = true;
             self.recenter_from = Some(self.drag);
+            self.target_drag = (0.0, 0.0);
             self.recenter_elapsed = 0.0;
             self.last_local = None;
         }
@@ -153,6 +188,7 @@ impl HeadTracker {
     /// Snaps back to neutral (used when head tracking is switched off).
     pub fn recenter_immediately(&mut self) {
         self.drag = (0.0, 0.0);
+        self.target_drag = (0.0, 0.0);
         self.last_local = None;
         self.recentering = false;
         self.recenter_from = None;
@@ -195,6 +231,39 @@ mod tests {
         let drag = tracker.track_local(&ctx, (300.0, 250.0)).unwrap();
         assert!(drag.0 > 0.0, "cursor right should look right: {drag:?}");
         assert!(drag.1.abs() < 1e-6);
+    }
+
+    #[test]
+    fn gaze_smoothing_spreads_target_over_multiple_frames() {
+        let motions: Vec<String> = vec![];
+        let expressions: Vec<String> = vec![];
+        let ctx = context((400, 500), &motions, &expressions);
+        let mut tracker = HeadTracker::default();
+        tracker.set_smoothing_ms(200);
+
+        let first = tracker.track_local(&ctx, (300.0, 250.0)).unwrap();
+        assert!(first.0 > 0.0);
+        assert!(first.0 < 0.25, "first frame should not jump: {first:?}");
+
+        for _ in 0..180 {
+            tracker.track_local(&ctx, (300.0, 250.0));
+        }
+        assert!(
+            (tracker.drag().0 - 0.25).abs() < 1e-3,
+            "smoothed gaze should converge: {:?}",
+            tracker.drag()
+        );
+    }
+
+    #[test]
+    fn zero_gaze_smoothing_preserves_immediate_tracking() {
+        let motions: Vec<String> = vec![];
+        let expressions: Vec<String> = vec![];
+        let ctx = context((400, 500), &motions, &expressions);
+        let mut tracker = HeadTracker::default();
+        tracker.set_smoothing_ms(0);
+
+        assert_eq!(tracker.track_local(&ctx, (300.0, 250.0)), Some((0.25, 0.0)));
     }
 
     #[test]

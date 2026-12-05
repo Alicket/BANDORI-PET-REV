@@ -215,6 +215,18 @@ class BehaviorPageMixin:
             )
         for attr in ("_live2d_mutual_gaze_switch", "_behavior_mutual_gaze_switch"):
             self._set_switch_state(getattr(self, attr, None), self._live2d_mutual_gaze_enabled)
+        slider = getattr(self, "_behavior_gaze_smoothing_slider", None)
+        if slider is not None:
+            slider.blockSignals(True)
+            slider.setValue(self._live2d_gaze_smoothing_ms)
+            slider.blockSignals(False)
+        value_label = getattr(self, "_behavior_gaze_smoothing_value_label", None)
+        if value_label is not None:
+            value_label.setText(_tr(
+                "SettingsWindow.live2d_gaze_smoothing_value",
+                default="{value} ms",
+                value=self._live2d_gaze_smoothing_ms,
+            ))
         for attr in ("_emotion_behavior_switch",):
             self._set_switch_state(getattr(self, attr, None), self._emotion_behavior_enabled)
 
@@ -225,6 +237,7 @@ class BehaviorPageMixin:
         self._cfg.set("live2d_random_actions_enabled", self._live2d_random_actions_enabled)
         self._cfg.set("live2d_head_tracking_enabled", self._live2d_head_tracking_enabled)
         self._cfg.set("live2d_mutual_gaze_enabled", self._live2d_mutual_gaze_enabled)
+        self._cfg.set("live2d_gaze_smoothing_ms", self._live2d_gaze_smoothing_ms)
         self._cfg.set("emotion_behavior_enabled", self._emotion_behavior_enabled)
         self._cfg.set("move_all_roles_together", self._move_all_roles_together)
         self._cfg.set("birthday_tray_notifications_enabled", self._birthday_tray_notifications_enabled)
@@ -248,6 +261,7 @@ class BehaviorPageMixin:
             "live2d_random_actions_enabled": self._live2d_random_actions_enabled,
             "live2d_head_tracking_enabled": self._live2d_head_tracking_enabled,
             "live2d_mutual_gaze_enabled": self._live2d_mutual_gaze_enabled,
+            "live2d_gaze_smoothing_ms": self._live2d_gaze_smoothing_ms,
             "emotion_behavior_enabled": self._emotion_behavior_enabled,
             "move_all_roles_together": self._move_all_roles_together,
             "birthday_tray_notifications_enabled": self._birthday_tray_notifications_enabled,
@@ -278,6 +292,29 @@ class BehaviorPageMixin:
         if self._live2d_mutual_gaze_enabled:
             self._live2d_head_tracking_enabled = False
         self._sync_live2d_behavior_switches()
+        self._save_live2d_behavior_config()
+
+    def _on_live2d_gaze_smoothing_changed(self, value: int):
+        self._live2d_gaze_smoothing_ms = clamp_live2d_gaze_smoothing_ms(value)
+        value_label = getattr(self, "_behavior_gaze_smoothing_value_label", None)
+        if value_label is not None:
+            value_label.setText(_tr(
+                "SettingsWindow.live2d_gaze_smoothing_value",
+                default="{value} ms",
+                value=self._live2d_gaze_smoothing_ms,
+            ))
+        timer = getattr(self, "_gaze_smoothing_save_timer", None)
+        if timer is None:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self._flush_live2d_gaze_smoothing)
+            self._gaze_smoothing_save_timer = timer
+        timer.start(150)
+
+    def _flush_live2d_gaze_smoothing(self):
+        timer = getattr(self, "_gaze_smoothing_save_timer", None)
+        if timer is not None:
+            timer.stop()
         self._save_live2d_behavior_config()
 
     def _on_emotion_behavior_changed(self, checked: bool):
@@ -976,6 +1013,58 @@ class BehaviorPageMixin:
         row_layout.addWidget(hint)
         return row_widget
 
+    def _build_live2d_gaze_smoothing_row(self, parent: QWidget):
+        row_widget = QWidget(parent)
+        row_layout = QVBoxLayout(row_widget)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.setSpacing(6)
+
+        value_row = QHBoxLayout()
+        value_row.setContentsMargins(0, 0, 0, 0)
+        label = StrongBodyLabel(
+            _tr("SettingsWindow.live2d_gaze_smoothing", default="视线过渡平滑"),
+            row_widget,
+        )
+        value_label = BodyLabel(
+            _tr(
+                "SettingsWindow.live2d_gaze_smoothing_value",
+                default="{value} ms",
+                value=self._live2d_gaze_smoothing_ms,
+            ),
+            row_widget,
+        )
+        self._behavior_gaze_smoothing_value_label = value_label
+        value_row.addWidget(label, 1)
+        value_row.addWidget(value_label)
+        row_layout.addLayout(value_row)
+
+        slider = Slider(Qt.Orientation.Horizontal, row_widget)
+        slider.setRange(
+            LIVE2D_GAZE_SMOOTHING_MIN_MS,
+            LIVE2D_GAZE_SMOOTHING_MAX_MS,
+        )
+        slider.setSingleStep(10)
+        slider.setPageStep(50)
+        slider.setValue(self._live2d_gaze_smoothing_ms)
+        slider.valueChanged.connect(self._on_live2d_gaze_smoothing_changed)
+        slider.sliderReleased.connect(self._flush_live2d_gaze_smoothing)
+        self._behavior_gaze_smoothing_slider = slider
+        row_layout.addWidget(slider)
+
+        hint = BodyLabel(
+            _tr(
+                "SettingsWindow.live2d_gaze_smoothing_hint",
+                default=(
+                    "数值越大，视线加速、减速和转向越柔和；"
+                    "0 表示只使用原有的内建平滑。"
+                ),
+            ),
+            row_widget,
+        )
+        hint.setWordWrap(True)
+        row_layout.addWidget(hint)
+        return row_widget
+
     def _build_behavior_page(self):
         page = self._make_theme_widget(QWidget())
         layout = QVBoxLayout(page)
@@ -1023,6 +1112,7 @@ class BehaviorPageMixin:
             self._on_live2d_head_tracking_changed,
             enabled=not self._live2d_mutual_gaze_enabled,
         ))
+        layout.addWidget(self._build_live2d_gaze_smoothing_row(page))
         layout.addWidget(self._build_behavior_switch_row(
             page,
             "SettingsWindow.live2d_mutual_gaze",

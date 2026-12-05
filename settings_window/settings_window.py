@@ -188,6 +188,13 @@ class SettingsWindow(
         self._live2d_mutual_gaze_enabled = (
             bool(self._cfg.get("live2d_mutual_gaze_enabled", False)) if self._cfg else False
         )
+        self._live2d_gaze_smoothing_ms = clamp_live2d_gaze_smoothing_ms(
+            self._cfg.get(
+                "live2d_gaze_smoothing_ms",
+                LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+            )
+            if self._cfg else LIVE2D_GAZE_SMOOTHING_DEFAULT_MS
+        )
         self._emotion_behavior_enabled = (
             bool(self._cfg.get("emotion_behavior_enabled", True)) if self._cfg else True
         )
@@ -3206,6 +3213,7 @@ class SettingsWindow(
             "live2d_random_actions_enabled": self._live2d_random_actions_enabled,
             "live2d_head_tracking_enabled": self._live2d_head_tracking_enabled,
             "live2d_mutual_gaze_enabled": self._live2d_mutual_gaze_enabled,
+            "live2d_gaze_smoothing_ms": self._live2d_gaze_smoothing_ms,
             "emotion_behavior_enabled": self._emotion_behavior_enabled,
             "poke_motion": self._poke_motion,
             "poke_expression": self._poke_expression,
@@ -3282,6 +3290,7 @@ class SettingsWindow(
             self._cfg.set("live2d_random_actions_enabled", settings["live2d_random_actions_enabled"])
             self._cfg.set("live2d_head_tracking_enabled", settings["live2d_head_tracking_enabled"])
             self._cfg.set("live2d_mutual_gaze_enabled", settings["live2d_mutual_gaze_enabled"])
+            self._cfg.set("live2d_gaze_smoothing_ms", settings["live2d_gaze_smoothing_ms"])
             self._cfg.set("emotion_behavior_enabled", settings["emotion_behavior_enabled"])
             self._cfg.set("poke_motion", settings["poke_motion"])
             self._cfg.set("poke_expression", settings["poke_expression"])

@@ -84,6 +84,8 @@ pub struct RoleBehaviorConfig {
     pub head_tracking: bool,
     /// Look at the nearest other role.
     pub mutual_gaze: bool,
+    /// Additional gaze transition damping in milliseconds.
+    pub gaze_smoothing_ms: u32,
     /// Play idle motions.
     pub idle_actions: bool,
     /// Play periodic random motions.
@@ -104,6 +106,7 @@ impl From<&pet_config::Config> for RoleBehaviorConfig {
             drag_locked: config.drag_locked,
             head_tracking: config.live2d_head_tracking_enabled,
             mutual_gaze: config.live2d_mutual_gaze_enabled,
+            gaze_smoothing_ms: config.live2d_gaze_smoothing_ms,
             idle_actions: config.live2d_idle_actions_enabled,
             random_actions: config.live2d_random_actions_enabled,
             emotion_enabled: config.emotion_behavior_enabled,
@@ -161,6 +164,7 @@ impl RoleBehavior {
 
     /// Replaces the behavior config (called whenever settings change).
     pub fn set_config(&mut self, config: RoleBehaviorConfig) {
+        self.head.set_smoothing_ms(config.gaze_smoothing_ms);
         self.config = config;
     }
 

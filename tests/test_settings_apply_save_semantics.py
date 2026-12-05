@@ -82,6 +82,7 @@ class _BehaviorHarness(BehaviorPageMixin, QWidget):
         self._live2d_random_actions_enabled = False
         self._live2d_head_tracking_enabled = True
         self._live2d_mutual_gaze_enabled = False
+        self._live2d_gaze_smoothing_ms = 120
         self._emotion_behavior_enabled = True
         self._move_all_roles_together = True
         self._birthday_tray_notifications_enabled = False
@@ -155,6 +156,7 @@ class _ApplyHarness(QWidget):
         self._live2d_random_actions_enabled = True
         self._live2d_head_tracking_enabled = True
         self._live2d_mutual_gaze_enabled = False
+        self._live2d_gaze_smoothing_ms = 120
         self._emotion_behavior_enabled = True
         self._poke_motion = ""
         self._poke_expression = ""
@@ -293,6 +295,7 @@ class SettingsApplySaveSemanticsTest(unittest.TestCase):
             "live2d_random_actions_enabled": False,
             "live2d_head_tracking_enabled": True,
             "live2d_mutual_gaze_enabled": False,
+            "live2d_gaze_smoothing_ms": 120,
             "emotion_behavior_enabled": True,
             "move_all_roles_together": True,
             "birthday_tray_notifications_enabled": False,
@@ -308,6 +311,15 @@ class SettingsApplySaveSemanticsTest(unittest.TestCase):
         self.assertTrue(harness._cfg.saved)
         self.assertFalse(harness.emitted_settings)
         self.assertTrue(error_bar.called)
+
+    def test_live2d_gaze_smoothing_is_clamped_saved_and_emitted(self):
+        harness = _BehaviorHarness()
+
+        harness._on_live2d_gaze_smoothing_changed(999)
+        harness._flush_live2d_gaze_smoothing()
+
+        self.assertEqual(500, harness._cfg.get("live2d_gaze_smoothing_ms"))
+        self.assertEqual(500, harness.emitted_settings[-1]["live2d_gaze_smoothing_ms"])
 
     def test_click_motion_profile_save_false_restores_active_profile(self):
         harness = _BehaviorHarness()

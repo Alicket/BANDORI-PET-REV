@@ -6,6 +6,9 @@ LIVE2D_MOC3_BASE_HEIGHT = 800
 LIVE2D_MOC3_VISIBLE_HEIGHT_MIN = 500
 LIVE2D_MOC3_VISIBLE_HEIGHT_MAX = LIVE2D_MOC3_BASE_HEIGHT
 LIVE2D_MOC3_RENDER_SCALE = 1.45
+LIVE2D_GAZE_SMOOTHING_MIN_MS = 0
+LIVE2D_GAZE_SMOOTHING_MAX_MS = 500
+LIVE2D_GAZE_SMOOTHING_DEFAULT_MS = 120
 
 LIVE2D_QUALITY_PROFILES = {
     "performance": {
@@ -44,3 +47,18 @@ def clamp_live2d_scale(value: Any, default: int = 100) -> int:
         # the native window layout, so the model zoom still defaults to 100%.
         pct = default
     return max(LIVE2D_SCALE_MIN, min(LIVE2D_SCALE_MAX, pct))
+
+
+def clamp_live2d_gaze_smoothing_ms(
+    value: Any,
+    default: int = LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+) -> int:
+    """Clamp the additional gaze transition damping time."""
+    try:
+        milliseconds = int(round(float(value)))
+    except (TypeError, ValueError, OverflowError):
+        milliseconds = default
+    return max(
+        LIVE2D_GAZE_SMOOTHING_MIN_MS,
+        min(LIVE2D_GAZE_SMOOTHING_MAX_MS, milliseconds),
+    )

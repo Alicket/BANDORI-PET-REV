@@ -416,6 +416,8 @@ pub struct Config {
     pub live2d_head_tracking_enabled: bool,
     /// Look at the nearest other role.
     pub live2d_mutual_gaze_enabled: bool,
+    /// Additional gaze transition damping in milliseconds (0–500).
+    pub live2d_gaze_smoothing_ms: u32,
     /// Play idle motions.
     pub live2d_idle_actions_enabled: bool,
     /// Play periodic random motions.
@@ -472,6 +474,7 @@ impl Default for Config {
 
             live2d_head_tracking_enabled: true,
             live2d_mutual_gaze_enabled: false,
+            live2d_gaze_smoothing_ms: 120,
             live2d_idle_actions_enabled: false,
             live2d_random_actions_enabled: false,
             emotion_behavior_enabled: false,
@@ -633,6 +636,7 @@ mod tests {
         assert_eq!(config.fps, 120);
         assert_eq!(config.opacity, 1.0);
         assert_eq!(config.live2d_scale, 100);
+        assert_eq!(config.live2d_gaze_smoothing_ms, 120);
         assert!(config.click_motion_actions.contains_key("head"));
         assert_eq!(config.click_motion_actions.len(), 7);
         assert!(!config.live2d_idle_actions_enabled);
