@@ -227,6 +227,26 @@ class BehaviorPageMixin:
                 default="{value} ms",
                 value=self._live2d_gaze_smoothing_ms,
             ))
+        vertical_slider = getattr(
+            self,
+            "_behavior_gaze_vertical_correction_slider",
+            None,
+        )
+        if vertical_slider is not None:
+            vertical_slider.blockSignals(True)
+            vertical_slider.setValue(self._live2d_gaze_vertical_correction_percent)
+            vertical_slider.blockSignals(False)
+        vertical_value_label = getattr(
+            self,
+            "_behavior_gaze_vertical_correction_value_label",
+            None,
+        )
+        if vertical_value_label is not None:
+            vertical_value_label.setText(_tr(
+                "SettingsWindow.live2d_gaze_vertical_correction_value",
+                default="{value}%",
+                value=self._live2d_gaze_vertical_correction_percent,
+            ))
         for attr in ("_emotion_behavior_switch",):
             self._set_switch_state(getattr(self, attr, None), self._emotion_behavior_enabled)
 
@@ -238,6 +258,10 @@ class BehaviorPageMixin:
         self._cfg.set("live2d_head_tracking_enabled", self._live2d_head_tracking_enabled)
         self._cfg.set("live2d_mutual_gaze_enabled", self._live2d_mutual_gaze_enabled)
         self._cfg.set("live2d_gaze_smoothing_ms", self._live2d_gaze_smoothing_ms)
+        self._cfg.set(
+            "live2d_gaze_vertical_correction_percent",
+            self._live2d_gaze_vertical_correction_percent,
+        )
         self._cfg.set("emotion_behavior_enabled", self._emotion_behavior_enabled)
         self._cfg.set("move_all_roles_together", self._move_all_roles_together)
         self._cfg.set("birthday_tray_notifications_enabled", self._birthday_tray_notifications_enabled)
@@ -262,6 +286,9 @@ class BehaviorPageMixin:
             "live2d_head_tracking_enabled": self._live2d_head_tracking_enabled,
             "live2d_mutual_gaze_enabled": self._live2d_mutual_gaze_enabled,
             "live2d_gaze_smoothing_ms": self._live2d_gaze_smoothing_ms,
+            "live2d_gaze_vertical_correction_percent": (
+                self._live2d_gaze_vertical_correction_percent
+            ),
             "emotion_behavior_enabled": self._emotion_behavior_enabled,
             "move_all_roles_together": self._move_all_roles_together,
             "birthday_tray_notifications_enabled": self._birthday_tray_notifications_enabled,
@@ -313,6 +340,35 @@ class BehaviorPageMixin:
 
     def _flush_live2d_gaze_smoothing(self):
         timer = getattr(self, "_gaze_smoothing_save_timer", None)
+        if timer is not None:
+            timer.stop()
+        self._save_live2d_behavior_config()
+
+    def _on_live2d_gaze_vertical_correction_changed(self, value: int):
+        self._live2d_gaze_vertical_correction_percent = (
+            clamp_live2d_gaze_vertical_correction_percent(value)
+        )
+        value_label = getattr(
+            self,
+            "_behavior_gaze_vertical_correction_value_label",
+            None,
+        )
+        if value_label is not None:
+            value_label.setText(_tr(
+                "SettingsWindow.live2d_gaze_vertical_correction_value",
+                default="{value}%",
+                value=self._live2d_gaze_vertical_correction_percent,
+            ))
+        timer = getattr(self, "_gaze_vertical_correction_save_timer", None)
+        if timer is None:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self._flush_live2d_gaze_vertical_correction)
+            self._gaze_vertical_correction_save_timer = timer
+        timer.start(150)
+
+    def _flush_live2d_gaze_vertical_correction(self):
+        timer = getattr(self, "_gaze_vertical_correction_save_timer", None)
         if timer is not None:
             timer.stop()
         self._save_live2d_behavior_config()
@@ -1065,6 +1121,65 @@ class BehaviorPageMixin:
         row_layout.addWidget(hint)
         return row_widget
 
+    def _build_live2d_gaze_vertical_correction_row(self, parent: QWidget):
+        row_widget = QWidget(parent)
+        row_layout = QVBoxLayout(row_widget)
+        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.setSpacing(6)
+
+        value_row = QHBoxLayout()
+        value_row.setContentsMargins(0, 0, 0, 0)
+        label = StrongBodyLabel(
+            _tr(
+                "SettingsWindow.live2d_gaze_vertical_correction",
+                default="视线上方偏差修正",
+            ),
+            row_widget,
+        )
+        value_label = BodyLabel(
+            _tr(
+                "SettingsWindow.live2d_gaze_vertical_correction_value",
+                default="{value}%",
+                value=self._live2d_gaze_vertical_correction_percent,
+            ),
+            row_widget,
+        )
+        self._behavior_gaze_vertical_correction_value_label = value_label
+        value_row.addWidget(label, 1)
+        value_row.addWidget(value_label)
+        row_layout.addLayout(value_row)
+
+        slider = Slider(Qt.Orientation.Horizontal, row_widget)
+        slider.setRange(
+            LIVE2D_GAZE_VERTICAL_CORRECTION_MIN_PERCENT,
+            LIVE2D_GAZE_VERTICAL_CORRECTION_MAX_PERCENT,
+        )
+        slider.setSingleStep(1)
+        slider.setPageStep(5)
+        slider.setValue(self._live2d_gaze_vertical_correction_percent)
+        slider.valueChanged.connect(
+            self._on_live2d_gaze_vertical_correction_changed
+        )
+        slider.sliderReleased.connect(
+            self._flush_live2d_gaze_vertical_correction
+        )
+        self._behavior_gaze_vertical_correction_slider = slider
+        row_layout.addWidget(slider)
+
+        hint = BodyLabel(
+            _tr(
+                "SettingsWindow.live2d_gaze_vertical_correction_hint",
+                default=(
+                    "数值越大，水平线以上的视线会向下修正得越多；"
+                    "水平线以下只施加较轻修正。"
+                ),
+            ),
+            row_widget,
+        )
+        hint.setWordWrap(True)
+        row_layout.addWidget(hint)
+        return row_widget
+
     def _build_behavior_page(self):
         page = self._make_theme_widget(QWidget())
         layout = QVBoxLayout(page)
@@ -1113,6 +1228,7 @@ class BehaviorPageMixin:
             enabled=not self._live2d_mutual_gaze_enabled,
         ))
         layout.addWidget(self._build_live2d_gaze_smoothing_row(page))
+        layout.addWidget(self._build_live2d_gaze_vertical_correction_row(page))
         layout.addWidget(self._build_behavior_switch_row(
             page,
             "SettingsWindow.live2d_mutual_gaze",

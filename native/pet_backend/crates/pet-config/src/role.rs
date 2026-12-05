@@ -40,13 +40,15 @@ pub fn project_role(
         moc_legacy_framing_enabled, live2d_hit_alpha_threshold, game_topmost,
         obs_window_capture_compatible, hide_live2d_model, drag_locked, move_all_roles_together,
         live2d_head_tracking_enabled, live2d_mutual_gaze_enabled, live2d_gaze_smoothing_ms,
-        live2d_idle_actions_enabled,
+        live2d_gaze_vertical_correction_percent, live2d_idle_actions_enabled,
         live2d_random_actions_enabled, emotion_behavior_enabled, music_bounce_enabled,
         click_motion_actions,
     );
     config.fps = config.fps.clamp(15, 240);
     config.opacity = config.opacity.clamp(0.05, 1.0);
     config.live2d_gaze_smoothing_ms = config.live2d_gaze_smoothing_ms.clamp(0, 500);
+    config.live2d_gaze_vertical_correction_percent =
+        config.live2d_gaze_vertical_correction_percent.clamp(0, 50);
     for key in ["moc3_leg_crop_enabled", "moc3_visible_height"] {
         if let Some(value) = raw.get(key) {
             config.extras.insert(key.into(), value.clone());

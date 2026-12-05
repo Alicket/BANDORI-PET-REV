@@ -49,6 +49,7 @@ pub fn apply_level_for(key: &str) -> ApplyLevel {
         | "live2d_head_tracking_enabled"
         | "live2d_mutual_gaze_enabled"
         | "live2d_gaze_smoothing_ms"
+        | "live2d_gaze_vertical_correction_percent"
         | "live2d_idle_actions_enabled"
         | "live2d_random_actions_enabled"
         | "click_motion_actions"

@@ -9,6 +9,9 @@ LIVE2D_MOC3_RENDER_SCALE = 1.45
 LIVE2D_GAZE_SMOOTHING_MIN_MS = 0
 LIVE2D_GAZE_SMOOTHING_MAX_MS = 500
 LIVE2D_GAZE_SMOOTHING_DEFAULT_MS = 120
+LIVE2D_GAZE_VERTICAL_CORRECTION_MIN_PERCENT = 0
+LIVE2D_GAZE_VERTICAL_CORRECTION_MAX_PERCENT = 50
+LIVE2D_GAZE_VERTICAL_CORRECTION_DEFAULT_PERCENT = 15
 
 LIVE2D_QUALITY_PROFILES = {
     "performance": {
@@ -61,4 +64,19 @@ def clamp_live2d_gaze_smoothing_ms(
     return max(
         LIVE2D_GAZE_SMOOTHING_MIN_MS,
         min(LIVE2D_GAZE_SMOOTHING_MAX_MS, milliseconds),
+    )
+
+
+def clamp_live2d_gaze_vertical_correction_percent(
+    value: Any,
+    default: int = LIVE2D_GAZE_VERTICAL_CORRECTION_DEFAULT_PERCENT,
+) -> int:
+    """Clamp the nonlinear correction applied to positive vertical gaze."""
+    try:
+        percent = int(round(float(value)))
+    except (TypeError, ValueError, OverflowError):
+        percent = default
+    return max(
+        LIVE2D_GAZE_VERTICAL_CORRECTION_MIN_PERCENT,
+        min(LIVE2D_GAZE_VERTICAL_CORRECTION_MAX_PERCENT, percent),
     )

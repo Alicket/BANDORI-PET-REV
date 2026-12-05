@@ -903,6 +903,14 @@ class DataManagementPageMixin:
         self._live2d_gaze_smoothing_ms = clamp_live2d_gaze_smoothing_ms(
             self._cfg.get("live2d_gaze_smoothing_ms", self._live2d_gaze_smoothing_ms)
         )
+        self._live2d_gaze_vertical_correction_percent = (
+            clamp_live2d_gaze_vertical_correction_percent(
+                self._cfg.get(
+                    "live2d_gaze_vertical_correction_percent",
+                    self._live2d_gaze_vertical_correction_percent,
+                )
+            )
+        )
         self._emotion_behavior_enabled = bool(self._cfg.get("emotion_behavior_enabled", self._emotion_behavior_enabled))
 
         self._refresh_model_list()

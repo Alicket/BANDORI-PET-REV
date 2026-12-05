@@ -22,6 +22,7 @@ pub struct HeadTracker {
     recenter_elapsed: f64,
     recentering: bool,
     smoothing_ms: u32,
+    vertical_correction_percent: u32,
 }
 
 impl HeadTracker {
@@ -75,6 +76,24 @@ impl HeadTracker {
         Some(self.drag)
     }
 
+    pub fn set_vertical_correction_percent(&mut self, percent: u32) {
+        self.vertical_correction_percent = percent.min(50);
+    }
+
+    fn correct_vertical(y: f32, percent: u32) -> f32 {
+        let gain = percent.min(50) as f32 / 100.0;
+        if gain <= 0.0 || y.abs() <= Self::SMOOTHING_EPSILON {
+            return y;
+        }
+        let magnitude = y.abs().clamp(0.0, 1.0);
+        let curved = magnitude.powf(1.6);
+        if y > 0.0 {
+            (y - gain * curved).clamp(-1.0, 1.0)
+        } else {
+            (y + gain * 0.2 * curved).clamp(-1.0, 1.0)
+        }
+    }
+
     /// Tracks a cursor position given in this window's local pixel space.
     pub fn track_local(
         &mut self,
@@ -101,7 +120,11 @@ impl HeadTracker {
         self.recentering = false;
         self.recenter_from = None;
 
-        self.target_drag = Self::screen_drag(ctx, point);
+        let (x, y) = Self::screen_drag(ctx, point);
+        self.target_drag = (
+            x,
+            Self::correct_vertical(y, self.vertical_correction_percent),
+        );
         self.advance_smoothing(ctx.dt)
     }
 
@@ -156,7 +179,11 @@ impl HeadTracker {
         self.last_local = None;
         self.recentering = false;
         self.recenter_from = None;
-        self.target_drag = Self::screen_drag(ctx, point);
+        let (x, y) = Self::screen_drag(ctx, point);
+        self.target_drag = (
+            x,
+            Self::correct_vertical(y, self.vertical_correction_percent),
+        );
         self.advance_smoothing(ctx.dt)
     }
 
@@ -264,6 +291,24 @@ mod tests {
         tracker.set_smoothing_ms(0);
 
         assert_eq!(tracker.track_local(&ctx, (300.0, 250.0)), Some((0.25, 0.0)));
+    }
+
+    #[test]
+    fn vertical_correction_is_stronger_above_than_below() {
+        let above = HeadTracker::correct_vertical(0.8, 20);
+        let below = HeadTracker::correct_vertical(-0.8, 20);
+        assert!(above < 0.8);
+        assert!(below > -0.8);
+        assert!(
+            (0.8 - above) > ((-0.8) - below).abs(),
+            "upper correction should be stronger: above={above}, below={below}"
+        );
+    }
+
+    #[test]
+    fn zero_vertical_correction_preserves_direction() {
+        assert_eq!(HeadTracker::correct_vertical(0.6, 0), 0.6);
+        assert_eq!(HeadTracker::correct_vertical(-0.6, 0), -0.6);
     }
 
     #[test]

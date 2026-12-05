@@ -13,7 +13,9 @@ from bandori_core.app_theme import BANDORI_PRIMARY
 from bandori_live2d.live2d_click_actions import normalize_click_motion_actions
 from bandori_live2d.live2d_quality import (
     LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+    LIVE2D_GAZE_VERTICAL_CORRECTION_DEFAULT_PERCENT,
     clamp_live2d_gaze_smoothing_ms,
+    clamp_live2d_gaze_vertical_correction_percent,
 )
 from bandori_core.process_utils import app_base_dir, app_data_dir
 from bandori_core.reminder_core import (
@@ -303,6 +305,9 @@ DEFAULTS = {
     "live2d_head_tracking_enabled": True,
     "live2d_mutual_gaze_enabled": False,
     "live2d_gaze_smoothing_ms": LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+    "live2d_gaze_vertical_correction_percent": (
+        LIVE2D_GAZE_VERTICAL_CORRECTION_DEFAULT_PERCENT
+    ),
     "emotion_behavior_enabled": True,
     "poke_motion": "",
     "poke_expression": "",
@@ -765,6 +770,14 @@ class ConfigManager:
             self._data.get(
                 "live2d_gaze_smoothing_ms",
                 LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
+            )
+        )
+        self._data["live2d_gaze_vertical_correction_percent"] = (
+            clamp_live2d_gaze_vertical_correction_percent(
+                self._data.get(
+                    "live2d_gaze_vertical_correction_percent",
+                    LIVE2D_GAZE_VERTICAL_CORRECTION_DEFAULT_PERCENT,
+                )
             )
         )
         if self._data.get("user_avatar_color") == "#2aabee":
