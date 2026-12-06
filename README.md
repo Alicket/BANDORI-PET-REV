@@ -1,422 +1,386 @@
-# 🎸 BandoriPet — 把バンドリ角色养在桌面上！
+[原仓库：HELPMEEADICE / BANDORI-PET-REV](https://github.com/HELPMEEADICE/BANDORI-PET-REV)
 
-<p align="center">
-  <a href="https://github.com/HELPMEEADICE/BANDORI-PET-REV"><img alt="GitHub Repo" src="https://img.shields.io/badge/GitHub-BANDORI--PET--REV-ff69b4?logo=github"></a>
-  <a href="https://github.com/HELPMEEADICE/BANDORI-PET-REV/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/HELPMEEADICE/BANDORI-PET-REV?color=blue"></a>
-  <a href="https://github.com/HELPMEEADICE/BANDORI-PET-REV/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/HELPMEEADICE/BANDORI-PET-REV?color=yellow"></a>
-  <a href="https://github.com/HELPMEEADICE/BANDORI-PET-REV/network/members"><img alt="Forks" src="https://img.shields.io/github/forks/HELPMEEADICE/BANDORI-PET-REV?color=orange"></a>
-  <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white"></a>
-  <a href="https://www.rust-lang.org/"><img alt="Rust 1.87+" src="https://img.shields.io/badge/Rust-1.87%2B-DEA584?logo=rust&logoColor=white"></a>
-  <a href="https://www.qt.io/qt-for-python"><img alt="PySide6" src="https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white"></a>
-  <a href="https://wgpu.rs/"><img alt="wgpu" src="https://img.shields.io/badge/Renderer-wgpu-4B8BBE"></a>
-  <a href="#1-环境要求"><img alt="Platforms: Windows, macOS and Linux" src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6A5ACD"></a>
-  <a href="https://www.live2d.com/"><img alt="Live2D" src="https://img.shields.io/badge/Live2D-Cubism%20v2-EE82EE?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyQzYuNDggMiAyIDYuNDggMiAxMnM0LjQ4IDEwIDEwIDEwIDEwLTQuNDggMTAtMTBTMTcuNTIgMiAxMiAyem0tMSAxNy45M2MtMy45NS0uNDktNy0zLjg1LTctNy45M3MzLjA1LTcuNDQgNy03LjkzdjE1Ljg2em0yLTE1Ljg2YzMuOTUuNDkgNyAzLjg1IDcgNy45M3MtMy4wNSA3LjQ0LTcgNy45M1Y0LjA3eiIvPjwvc3ZnPg=="></a>
-  <a href="https://github.com/HELPMEEADICE/BANDORI-PET-REV"><img alt="Last Commit" src="https://img.shields.io/github/last-commit/HELPMEEADICE/BANDORI-PET-REV?color=green"></a>
-</p>
+# BandoriPet 定制版
 
-> **⚠️ 免责声明：本项目仅供学习交流使用。角色模型版权归原作者及版权方所有，请勿用于商业用途。详情见 [DISCLAIMER.md](DISCLAIMER.md)。**
+这是 [HELPMEEADICE/BANDORI-PET-REV](https://github.com/HELPMEEADICE/BANDORI-PET-REV)
+的个人 fork，用于维护视线控制、快捷键等本地定制功能。
 
-你是否曾幻想过香澄每天早上对你喊「キラキラドキドキ！」？你是否想在工作摸鱼的时候让友希那在一旁冷冷地盯着你（然后偷偷露出猫耳）？你是否想让爱音在你桌面上炫耀她刚学会的吉他 riff？你是否想把祥子和灯放在同一张桌面上上演属于你的 MyGO×AveMujica 小剧场……
+当前维护分支：
 
-**现在，你的梦想实现了！！！**
+- 仓库：[Alicket/BANDORI-PET-REV](https://github.com/Alicket/BANDORI-PET-REV)
+- 分支：`feature/live2d-gaze-tuning`
 
-BandoriPet 是一个基于 Live2D Cubism SDK 和 PySide6 的开源桌面宠物项目，支持 **51+ 位** BanG Dream! 角色、**305+ 套**服装，让你的桌面一秒变成 CiRCLE 排练室！
-
-QQ群：1033517952
-
-![Example](example.png)
-
----
-
-## ✨ 特性
-
-- ⚡ **Neocari 原生渲染** — Rust + wgpu，支持模型动作、表情、物理与口型。
-- 🧍 **VRM 3D 桌宠** — Rust + wgpu 正面正交渲染，支持 MToon、VRMA 动作，以及头发、裙摆和衣饰的弹簧骨骼物理；可直接导入 `.vrm`。详见 [VRM 使用说明](docs/VRM_DESKTOP_PET.md)。
-- 💬 **LLM 角色扮演 + 好感度记忆系统** — 接入大语言模型，每个角色都有专属 System Prompt，支持中日英多语言 + 动作标签。交互越多角色越了解你，好感度影响情绪和回复风格，支持人设方案保存/切换。
-- 🎨 **像素风桌面宠物** — 也可以切成像素小人的形态，CPU 友好，可爱不减！
-- 🎵 **节奏蹦迪** — 在“设置 → 显示设置”开启，角色就会跟随 Windows 默认播放设备的音乐像弹簧一样纵向压缩、拉伸，重拍压扁、拉伸回弹带余振；宽度与窗口位置不变，支持 Live2D 和像素模式，拖动时暂停，安静后恢复原比例。默认关闭，无需额外依赖。
-- 🌓 **Fluent Design 设置面板** — 暗色/亮色主题切换，图形化选角选装界面。支持简中、繁中、英文、日文、葡萄牙语、西班牙语、法语、德语、俄语 i18n 国际化。
-- 📌 **始终置顶 + 无边框** — 趴在你的窗口上方，赶都赶不走（误）。
-- 🔔 **系统托盘** — 右键一键切角色 / 开设置 / 优雅退场。
-- 🔊 **TTS 语音合成** — 接入 Qwen3TTS 后端，角色说话时自动语音播放 + Live2D 口型同步，支持中日英多语言。
-- 🎙️ **ASR 语音输入** — 支持一键安装本地 faster-whisper 后端，也可接入 OpenAI-compatible 语音识别服务，把麦克风录音转成聊天输入文本，详见 [ASR_VOICE_INPUT_GUIDE.md](ASR_VOICE_INPUT_GUIDE.md)。
-- 🔗 **聊天软件接入** — 本地 Webhook 端口可接收 QQ/微信/Telegram/Discord 等机器人转发消息，设置页支持复制地址、生成 Token 和一键测试。
-- 👥 **多角色同时显示** — 不止一个！你想放几个就放几个（只要你 GPU 撑得住）。
-- 🤖 **MCP + Computer Use 支持** — 通过 MCP 协议集成文件系统操作、浏览器控制等 AI Agent 扩展能力，让角色拥有"手"和"眼睛"。
-- 🌐 **多 LLM 后端 & 搜索增强** — 支持多组 API 配置切换，多后端同时在线，内置 Bing/Google 等多搜索引擎增强检索。
-
----
-
-## 📦 快速开始
-
-### 1. 环境要求
-
-- **Python 3.10+**、**Rust stable**（构建原生后端）；宠物与预览共用 Neocari，Lua 插件继续使用 LuaJIT 2.1
-- Windows、macOS、Linux（原生 Wayland 或 X11）
-- Windows 宠物窗口需要 DirectX 12（支持软件适配器）；Linux 使用 Vulkan，macOS 使用 Metal
-- 宠物进程已使用 Neocari + wgpu 原生渲染，通过共享内存与主程序通信。构建、协议和平台范围见 [Neocari 后端说明](docs/NEOCARI_BACKEND.md)。
-
-### 2. 克隆仓库
-
-```bash
-git clone --recurse-submodules https://github.com/HELPMEEADICE/BANDORI-PET-REV.git
-cd BANDORI-PET-REV
-cargo build --release --manifest-path native/pet_backend/Cargo.toml -p bandori-pet-native -p pet-assets --locked
-```
-
-### 3. 下载模型文件（必需！）
-
-> 💡 **推荐：zstd 压缩格式模型包**（~900MB，原生后端按服装解压并缓存）
+> **免责声明：本项目仅供学习交流使用。角色模型、贴图、动作等资源的版权归原作者及版权方所有，请勿用于商业用途。**
 >
-> | 下载渠道 | 链接 |
-> |----------|------|
-> | 🚀 **ModelScope** | [models.zip](https://modelscope.cn/datasets/HELPMEEADICE/BanG-Dream-Live2D/resolve/master/models.zip) |
-> | ☁️ **Google Drive** | [下载](https://drive.google.com/file/d/1rSwE6oHIyESYmbF7B_GtogAVbjASyBb9) |
-> | 🐌 **百度网盘** | [下载](https://pan.baidu.com/s/1oapb5rxt1Qz5nRkyb3XZtw?pwd=3724) 提取码：`3724` |
+> 上游项目说明见 [DISCLAIMER.md](DISCLAIMER.md)。
 
-> 🚨 **传统 7z 模型包**（~4GB，需解压到磁盘）
->
-> | 下载渠道 | 链接 |
-> |----------|------|
-> | 🚀 **ModelScope** | [models.7z](https://modelscope.cn/datasets/HELPMEEADICE/BanG-Dream-Live2D/resolve/master/models.7z) |
-> | ☁️ **Google Drive** | [下载](https://drive.google.com/file/d/1qX9rEhBviT5auwCLg7g3klBbT5wAbjnL) |
-> | 🐌 **百度网盘** | [下载](https://pan.baidu.com/s/17GAJy2_WEZZbdVdZAMfXHQ?pwd=3724) 提取码：`3724` |
+## 定制功能
 
-下载后将 `models/` 放入项目根目录。若使用 7z 包，解压后的目录结构应为：
+### 1. 可配置的视线过渡阻尼
 
-```
-BandoriPet/
-├── models/
-│   ├── kasumi/
-│   ├── yukina/
-│   ├── anon/
-│   ├── tomorin/
-│   └── ...
+鼠标移动后，角色视线会在多个渲染帧中平滑过渡到目标位置。
+
+设置位置：
+
+```text
+设置 → 角色行为 → Live2D 行为 → 视线过渡平滑
 ```
 
-### 4. 创建虚拟环境 & 安装依赖
+可配置范围：
 
-> 💡 **强烈建议在虚拟环境中运行**，避免与系统全局 Python 包冲突。
+- `0–500 ms`
+- 代码默认值：`120 ms`
+- `0 ms`：只使用项目原有的内建平滑
+- 数值越大：视线启动、减速和转向越柔和
 
-**创建虚拟环境：**
+实现使用指数阻尼，不产生来回过冲。该设置同时作用于鼠标视线和角色对视。
 
-```bash
+配置键：
+
+```json
+"live2d_gaze_smoothing_ms": 120
+```
+
+### 2. 水平线上方的非线性视线修正
+
+针对鼠标与角色视觉视线在垂直方向上的偏差，增加不对称的非线性修正：
+
+- 水平线以上使用完整修正。
+- 水平线以下只使用约 20% 的修正强度。
+- 越接近画面上方，修正量增长越明显。
+- 仅修改纵向视线，不改变横向。
+
+设置位置：
+
+```text
+设置 → 角色行为 → Live2D 行为 → 视线上方偏差修正
+```
+
+可配置范围：
+
+- `0–50%`
+- 默认值：`15%`
+
+归一化视线目标 `y` 的修正逻辑：
+
+```text
+y > 0:
+    y' = y - gain × y^1.6
+
+y < 0:
+    y' = y + 0.2 × gain × |y|^1.6
+
+gain = vertical_correction_percent / 100
+```
+
+配置键：
+
+```json
+"live2d_gaze_vertical_correction_percent": 15
+```
+
+如果某个角色或服装仍有少量固定偏差，可以继续提高修正值，或后续增加按角色保存的校准值。
+
+### 3. 可编辑的 Live2D 显示快捷键
+
+新增了一个全局快捷键，用于快速隐藏或显示 Live2D 形象。
+
+默认快捷键：
+
+```text
+依次按下 F1、H
+```
+
+配置中显示为：
+
+```text
+F1, H
+```
+
+设置位置：
+
+```text
+设置 → 右侧设置栏 → Live2D 显示快捷键
+```
+
+功能说明：
+
+- 输入框可录入一到两步按键。
+- 支持单组合键，例如 `Ctrl+Alt+H`。
+- 支持两步序列，例如 `F1, H`。
+- 可点击“恢复默认”恢复 `F1, H`。
+- 清空输入框可禁用快捷键。
+- Windows 下全局生效，不需要先点击 BandoriPet 窗口。
+
+该快捷键只切换：
+
+```json
+"hide_live2d_model": false
+```
+
+它不会停止桌宠进程，也不会影响聊天、定时提醒、TTS、ASR、插件、网络服务或其他后台功能。
+
+配置键：
+
+```json
+"live2d_visibility_shortcut": "F1, H"
+```
+
+空字符串表示禁用：
+
+```json
+"live2d_visibility_shortcut": ""
+```
+
+### 4. 管理员启动入口
+
+项目根目录包含：
+
+```text
+启动BandoriPet-管理员.cmd
+```
+
+桌面快捷方式：
+
+```text
+启动 BandoriPet（管理员）
+```
+
+双击后：
+
+1. Windows 弹出 UAC 管理员授权。
+2. 使用项目虚拟环境中的 `pythonw.exe` 启动 `main.py`。
+3. 授权完成后不保留后台 CMD 窗口。
+4. 如果同一目录的 BandoriPet 已在运行，不会重复启动。
+
+推荐使用该入口启动。管理员启动后，系统托盘图标通常可以直接右键选择“退出”。
+
+## 快速开始
+
+### 环境要求
+
+- 64 位 Python 3.10+
+- Git
+- Rust stable，建议 1.87+
+- Windows：Visual Studio 2022 Build Tools，并安装“使用 C++ 的桌面开发”
+- macOS：Apple Command Line Tools
+- Linux：GCC/Clang、`pkg-config` 及发行版开发包
+- Windows 使用 DirectX 12；Linux 使用 Vulkan；macOS 使用 Metal
+
+检查命令：
+
+```powershell
+python --version
+git --version
+cargo --version
+rustc --version
+```
+
+如果安装 Rust 后当前终端仍找不到 `cargo`，重新打开终端。
+
+### 初始化仓库
+
+```powershell
+cd D:\_DSH\BPModified\BANDORI-PET-REV
+git switch feature/live2d-gaze-tuning
+git submodule update --init --recursive
+git submodule status --recursive
+```
+
+### 准备模型
+
+模型不包含在 Git 仓库中，必须放在项目根目录的 `models/`。
+
+推荐 `.zst` 格式：
+
+```text
+BANDORI-PET-REV/
+└── models/
+    ├── kasumi.zst
+    ├── yukina.zst
+    ├── anon.zst
+    └── ...
+```
+
+传统 7z 包则为：
+
+```text
+BANDORI-PET-REV/
+└── models/
+    └── kasumi/
+        └── live_default/
+            ├── model.json
+            └── ...
+```
+
+不要把模型放成 `models/models/`。
+
+模型下载：
+
+- [ModelScope models.zip](https://modelscope.cn/datasets/HELPMEEADICE/BanG-Dream-Live2D/resolve/master/models.zip)
+- [ModelScope models.7z](https://modelscope.cn/datasets/HELPMEEADICE/BanG-Dream-Live2D/resolve/master/models.7z)
+
+### 创建虚拟环境
+
+Windows PowerShell：
+
+```powershell
 python -m venv venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-**激活虚拟环境：**
-
-| 平台 | 命令 |
-|------|------|
-| **Windows** | `venv\Scripts\activate` |
-| **Linux / macOS** | `source venv/bin/activate` |
-
-激活后终端前面会出现 `(venv)` 提示符。
-
----
-
-**Python 包（Windows / Linux）：**
+Linux：
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+macOS 源码运行可执行：
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+bash installer/macos/install_source_dependencies.sh
+```
+
+### 构建原生组件
+
+Windows PowerShell 和 Linux：
+
+```powershell
+cargo build --release --manifest-path native/pet_backend/Cargo.toml -p bandori-pet-native -p pet-assets --locked
 python tools/build_ipc.py
 python tools/build_db.py
 python tools/build_audio.py
 ```
 
-`tools/build_ipc.py` 为当前 Python 和 CPU 架构显式构建 Rust IPC 扩展。更新 IPC 源码后需重新运行；模块导入不会触发编译，缺少扩展会明确报错。协议、生命周期、测试与基准见 [Rust IPC 说明](docs/rust-ipc.md)。
+构建产物：
 
-`tools/build_db.py` 显式构建必需的 Rust SQLite 扩展，复用同一套 PyO3 abi3 和架构选择逻辑。源码修改后需重新构建；程序启动不会自动运行 Cargo。数据库结构、兼容接口、备份恢复及性能结果见 [Rust 数据库说明](docs/rust-database-migration.md)。
+- `bandori-pet-native`：Rust/Neocari 桌宠渲染进程
+- `pet-assets`：读取 `.zst` 模型归档
+- `_pet_ipc`：主程序与桌宠通信
+- `_pet_db`：SQLite 数据层
+- `_pet_audio`：TTS 播放与口型同步
 
-`tools/build_audio.py` 为当前 Python 构建 TTS 播放和口型同步扩展。更新 Rust 音频代码后需重新运行。
+### 启动
 
-> 在 Plasma 6 或 GNOME 的 Wayland 会话下，桌宠使用 winit 和 Vulkan，设置与聊天使用 Qt Wayland。在“设置 → 角色行为 → Wayland 原生集成”安装桌面伴侣即可使用窗口外鼠标追踪、窗口定位和透明区域点击穿透。详见 [Wayland 运行指南](docs/WAYLAND_NATIVE.md)。
+推荐双击桌面上的：
 
-**第三方依赖（从源码编译时需要）：**
-
-```bash
-mkdir third_party
-
-# PyQt-Fluent-Widgets（必须用 PySide6 分支！）
-git clone -b PySide6 --single-branch https://github.com/zhiyiYo/PyQt-Fluent-Widgets.git third_party/PyQt-Fluent-Widgets
-pip install -e third_party/PyQt-Fluent-Widgets
-
-# 原生渲染器通过 Git 子模块获取
+```text
+启动 BandoriPet（管理员）
 ```
 
-**Python 包（macOS 源码运行）：**
+或执行：
 
-macOS 使用 `installer/macos/install_source_dependencies.sh` 安装依赖并构建原生后端。
+```powershell
+.\启动BandoriPet-管理员.cmd
+```
 
-### 5. 启动！
+调试时也可以直接运行：
 
-```bash
+```powershell
 python main.py
 ```
 
-### 管理员启动入口
+直接运行可能不会显示可供右键退出的系统托盘图标，因此日常使用推荐管理员启动入口。
 
-如需从桌面启动，可双击“启动 BandoriPet（管理员）”快捷方式，或项目根目录的 `启动BandoriPet-管理员.cmd`。该入口会通过 Windows UAC 获取管理员权限，再以 `pythonw.exe` 启动程序，授权完成后不会留下后台 CMD 窗口。
+## 主要配置项
 
----
+| 配置键 | 默认值 | 作用 |
+|---|---:|---|
+| `live2d_gaze_smoothing_ms` | `120` | 额外的视线阻尼，`0–500 ms` |
+| `live2d_gaze_vertical_correction_percent` | `15` | 水平线上方的非线性竖直修正，`0–50%` |
+| `live2d_visibility_shortcut` | `"F1, H"` | L2D 显示/隐藏快捷键，空字符串表示禁用 |
+| `hide_live2d_model` | `false` | 是否隐藏 Live2D 形象，不影响后台服务 |
 
-## 🔊 TTS 语音合成（可选）
+这些值保存在项目根目录的 `config.json`。代码中的默认值可能与当前本地配置不同。
 
-BandoriPet 支持接入本地 Qwen3TTS 推理后端，让角色用声音回应你，配合 Live2D 实时口型同步。
+## 项目结构
 
-### 下载 TTS 后端
+| 目录 | 作用 |
+|---|---|
+| `main.py` | 主程序、托盘、进程协调、快捷键和配置热更新 |
+| `chat_process.py` | 聊天窗口与 LLM 交互 |
+| `settings_process.py` | 设置窗口进程 |
+| `pet_process.py` | 兼容启动入口，实际运行 Rust 桌宠 |
+| `native/pet_backend/` | Rust + Neocari/wgpu 桌宠后端 |
+| `bandori_core/` | 配置、IPC、全局快捷键和通用服务 |
+| `bandori_models/` | 模型发现、归档读取和服装管理 |
+| `bandori_live2d/` | Live2D 参数、动作和显示质量 |
+| `bandori_llm/` | LLM 请求、流式响应和工具调用 |
+| `bandori_audio/` | TTS、ASR、音频播放和口型同步 |
+| `plugin_system/` | Managed/Native 插件系统 |
+| `settings_window/` | 设置 GUI |
+| `models/` | 本地模型资源，已加入 `.gitignore` |
 
-| 版本 | 适用场景 | 下载链接 |
-|------|----------|----------|
-| 🌟 **LoRA 多角色版**（推荐） | 基于 1.7b，按角色所属乐队加载对应 LoRA，声线更贴合角色 | [ModelScope](https://modelscope.cn/models/HELPMEEADICE/Qwen3TTS-Faster/resolve/master/Qwen3TTS-1.7b-API-LoRA.7z) |
-| 🐓 **1.7b 标准版** | 显卡较好，追求音质 | [ModelScope](https://modelscope.cn/models/HELPMEEADICE/Qwen3TTS-Faster/resolve/master/Qwen3TTS-1.7b-API.7z) |
-| 🐣 **0.6b 低参数版** | 显卡配置较低，追求速度 | [ModelScope](https://modelscope.cn/models/HELPMEEADICE/Qwen3TTS-Faster/resolve/master/Qwen3TTS-0.6b-API.7z) |
+## 从上游更新
 
-| 备用渠道 | 链接 |
-|----------|------|
-| ☁️ **Google Drive**（三个版本都有） | [下载](https://drive.google.com/drive/folders/17-FPovU0bVjZu-wuCmKUoXPujI2xUhB3) |
-| 🐌 **百度网盘**（三个版本都有） | [下载](https://pan.baidu.com/s/1NGNECjBX0S-MEVLTLpfzjQ?pwd=3724) 提取码：`3724` |
-
-下载后解压，运行后端 API 服务（默认监听 `http://127.0.0.1:9880/`），然后在设置面板 → **TTS 配置** 中开启并调整参数即可。
-
-如需在聊天回复生成期间听到语音，可启动带 `--backend native` 的新版 `streaming_lora_service.app.server`，在 **TTS 配置** 中填写服务的 HTTP 基础地址并开启 TTS 流式请求。桌宠在 `/healthz` 确认 `capabilities.continuous_text_to_audio` 为 `true` 后使用双向 WebSocket。未确认支持时使用半流式 HTTP，在回复文本准备完成后边合成边播放。需要整段翻译或由插件处理完整台词的回复也使用 HTTP。
-
-新版服务使用 `/v1/voices` 中与参考角色匹配的音色别名或说话人名称，找不到匹配项时使用服务的默认音色。旧版 API 继续使用本地参考音频及 LoRA 设置。
-
-> 💡 **语音克隆**：`audio_reference/` 目录下已内置 63 位角色的日文参考音频（含泽海奏多、薇欧拉），TTS 会自动根据当前聊天角色选择对应的声线。
-
----
-
-## 🤖 MCP + Computer Use（可选）
-
-BandoriPet 集成了 **MCP（Model Context Protocol）** 和 **Computer Use** 能力，让 LLM 角色可以调用本地工具与你互动。
-
-### MCP 服务器
-- **文件系统操作** — 角色可以读取/创建项目文件、管理目录
-- **计算机操控** — 角色可以操控鼠标键盘、截屏（需要手动授权）
-- **可扩展** — 支持加载任意 MCP 服务器
-
-### 使用方式
-
-在设置面板 → **MCP 配置** 中启用需要的工具。详细说明见 [MCP_COMPUTER_USE_GUIDE.md](MCP_COMPUTER_USE_GUIDE.md)。
-
----
-
-## 💖 好感度 / 记忆系统
-
-每和一个角色聊天，系统会自动记录好感度、信任、熟悉度和当前心情，让角色的回复风格随关系变化。
-
-### 聊天命令
-
-| 命令 | 效果 |
-|------|------|
-| `@状态` | 查看当前角色的好感度、信任、熟悉度和当前心情数值 |
-| `@记忆` | 查看全局用户偏好和当前角色的专属记忆 |
-| `@记住 xxx` | 手动让角色记住某件事 |
-| `@忘记 xxx` | 删除指定记忆 |
-| `@好感度 80` | 直接设置好感度数值（0-100） |
-| `@信任 70` | 直接设置信任数值（0-100） |
-| `@熟悉度 60` | 直接设置熟悉度数值（0-100） |
-| `@当前心情 75` | 直接设置当前心情数值（0-100） |
-
-以上命令也支持英文别名（`@status`, `@memory`, `@remember`, `@forget`, `@affection`, `@trust`, `@familiarity`, `@setmood`）和前导 `/`（如 `/状态`）。
-
-### 自动记忆
-
-角色会自动从聊天中提取你的个人信息（名字、生日、喜好等）并保存。你可以在设置面板 → **好感度/记忆** 页面查看和整理所有记录。
-
----
-
-## 🧸 支持的乐队 & 角色
-
-已收录 12 个乐团及其他角色；安装相应 Live2D 模型后可显示角色与服装。已配置 LLM 角色扮演 Prompt 的角色可开启 AI 对话。
-
-| 乐队 | 角色 | 服装 | LLM |
-|------|------|:---:|:---:|
-| **Poppin'Party** | 户山香澄 · 花园多惠 · 牛込里美 · 山吹沙绫 · 市谷有咲 | ✅ | ✅ |
-| **Afterglow** | 美竹兰 · 青叶摩卡 · 上原绯玛丽 · 宇田川巴 · 羽泽鸫 | ✅ | ✅ |
-| **Pastel\*Palettes** | 丸山彩 · 冰川日菜 · 白鹭千圣 · 大和麻弥 · 若宫伊芙 | ✅ | ✅ |
-| **Hello, Happy World!** | 弦卷心 · 濑田薰 · 北泽育美 · 松原花音 · 奥泽美咲 | ✅ | ✅ |
-| **Roselia** | 凑友希那 · 冰川纱夜 · 今井莉莎 · 宇田川亚子 · 白金燐子 | ✅ | ✅ |
-| **RAISE A SUILEN** | LAYER · MASKING · LOCK · PAREO · CHU² | ✅ | ✅ |
-| **Morfonica** | 仓田真白 · 桐谷透子 · 广町七深 · 二叶筑紫 · 八潮瑠唯 | ✅ | ✅ |
-| **MyGO!!!!!** | 千早爱音 · 高松灯 · 要乐奈 · 椎名立希 · 长崎素世 | ✅ | ✅ |
-| **Ave Mujica** | 丰川祥子 · 若叶睦 · 三角初华 · 八幡海铃 · 祐天寺若麦 | ✅ | ✅ |
-| **梦限大MewType** | 仲町阿拉蕾 · 宫永野乃花 · 峰月律 · 藤都子 · 千石由乃 | ✅ | ✅ |
-| **millsage** | 汐见萤 · 伊泽枣 · 琴平凪 · 滨崎茉幌 · 和泉朋花 | ✅ | ✅ |
-| **一家Dumb Rock!** | 须贺蕾叶 · 马桥心玖 · 矢仓蓬咲 · 梅里千樱梨 · 四宫宁月 | ✅ | ✅ |
-| **其他角色** | 纯田真奈 · 户山明日香 等 | ✅ | ✅ |
-
-> 角色已配置本地角色扮演 Prompt（`characters/` 目录）。更多角色的 Prompt 模板见 `PROMPT.md`，欢迎提交 PR 补全！
-
----
-
-## 🎨 像素宠物 & 角色扮演扩展
-
-`pixels/` 目录下目前有有咲和乐奈的像素小人（`.webp` + 动作帧配置）。
-
-`characters/` 目录下有 40+ 位角色的高级 LLM 角色扮演 Prompt（含动作标签和表情系统）。
-
-**想要更多像素角色？想要给未配置的角色注入灵魂？**
-
-👉 **热烈欢迎 PR！** 只要你推的角色还没上，这就是你的回合！🎉
-
-- 像素风格宠物：参考 `pixels/` 下的格式添加新角色动作帧即可。
-- 高级角色扮演 Prompt：参考 `PROMPT.md` 和 `characters/` 下的现有 Prompt 格式。
-
-只要你也推 XX，我们就是异父异母的亲兄弟姐妹！🥹
-
----
-
-## 🏗️ 从源码打包
-
-本项目使用 `cx_Freeze` 打包为独立可执行文件：
-
-```bash
-python setup.py build
-```
-
-构建产物在 `BUILD/` 下。注意打包时模型文件不会被打包进去，用户需自行下载放入 `models/`。
-
-如需生成 Windows 安装包：
-
-```bash
-python setup.py build_msi
-```
-
-### 自动构建安装包
-
-[Build installers 工作流](.github/workflows/release.yml) 支持两种触发方式：
-
-- 发布 GitHub Release（包括预发布版）后自动构建，全部成功后将安装包上传到该 Release。
-- 在 **Actions → Build installers → Run workflow** 中选择分支或标签手动构建；
-  完成后在该次运行底部 **Artifacts** 按原始文件名分别下载所需安装包，例如
-  `BandoriPet-<版本>-win-x86_64.zip`、`BandoriPet-<版本>-win-x86_64.msi` 和
-  `BandoriPet-<版本>-win-x86_64-setup.exe` 是三个独立文件。全部 18 个安装包均
-  单独上传，不再按架构合并压缩；`SHA256SUMS.txt` 也可独立下载。产物保留 30 天。
-
-所有版本号来自 `bandori_core/app_info.py` 的 `APP_VERSION`，必须为 `主版本.次版本.修订号`；
-Release 标签应为同一版本号或加 `v` 前缀（例如 `v3.2.1`）。手动构建使用所选
-分支或标签中的版本号，不会自动创建 Release。
-
-| 平台 | x86_64 文件名 | aarch64 文件名 |
-|---|---|---|
-| Windows 便携包 | `BandoriPet-<版本>-win-x86_64.zip` | `BandoriPet-<版本>-win-arm64.zip` |
-| Windows MSI | `BandoriPet-<版本>-win-x86_64.msi` | `BandoriPet-<版本>-win-arm64.msi` |
-| Windows Inno Setup 6 | `BandoriPet-<版本>-win-x86_64-setup.exe` | `BandoriPet-<版本>-win-arm64-setup.exe` |
-| Linux | `BandoriPet-<版本>-linux-x86_64.{AppImage,deb,rpm,tar.gz}` | `BandoriPet-<版本>-linux-aarch64.{AppImage,deb,rpm,tar.gz}` |
-| macOS | `BandoriPet-<版本>-macos-x86_64.{dmg,zip}` | `BandoriPet-<版本>-macos-arm64.{dmg,zip}` |
-
-六个目标分别在对应架构的 GitHub 托管 Runner 上原生构建，使用 Python 3.13。
-构建工具、Qt 和LuaJIT 插件运行时版本固定在
-[`installer/build-constraints.txt`](installer/build-constraints.txt)，第三方源码版本
-固定在工作流中；Windows 显式安装 Inno Setup 6.7.3。
-
-Linux 包基于 Ubuntu 24.04 构建，需要 glibc 2.39+ 和 OpenGL/音频系统库；
-DEB、RPM 会声明依赖，AppImage、tarball 用户需自行安装相应系统库。
-从 Actions 下载 AppImage 后，先执行 `chmod +x BandoriPet-*.AppImage` 再运行。
-Linux 桌面伴侣需按 [Wayland 指南](docs/WAYLAND_NATIVE.md)
-从源码安装。macOS 复用现有 ad-hoc 签名及首次打开辅助文件。
-所有安装包均不含模型和用户数据，模型需另行下载。
-
-### 持续集成与本地检查
-
-[CI 工作流](.github/workflows/ci.yml) 在每次 push、Pull Request 及手动触发时运行：
-
-- Python 3.10–3.14：编译检查所有 Git 跟踪的 `.py` 文件，包含测试和安装脚本。
-- Ruff：检查语法、非法控制流和未定义名称等基础问题，规则见 `ruff.toml`。
-- LuaJIT：检查 Lua 插件示例语法。
-- 校验所有 Git 跟踪的 JSON 资源、插件清单及 Bash、PowerShell、JavaScript
-  脚本语法，并用
-  [actionlint](https://github.com/rhysd/actionlint) 校验工作流。
-- Linux、Windows / Python 3.12：安装运行依赖，使用 Qt offscreen 模式运行完整
-  pytest 测试集，并保存 JUnit XML 报告 14 天。
-
-测试任务会自动检出固定版本的 Live2D 与 PySide6 Fluent Widgets 源码；更新
-这些第三方依赖时，请同步调整工作流内的 `ref`。语法检查只检查本仓库跟踪的
-文件，不会扫描本机虚拟环境、模型或第三方目录。
-
-按照上文准备第三方源码后，可在虚拟环境中运行：
-
-```bash
-python -m pip install -r requirements.txt -r requirements-dev.txt
-python -m ruff check .
-```
-
-Linux / macOS：
-
-```bash
-QT_QPA_PLATFORM=offscreen python -m pytest tests -q
-```
-
-Windows PowerShell：
+当前 `origin` 指向个人 fork。首次同步上游时添加：
 
 ```powershell
+git remote add upstream https://github.com/HELPMEEADICE/BANDORI-PET-REV.git
+```
+
+更新流程：
+
+```powershell
+git fetch upstream --tags --prune
+
+git switch main
+git merge --ff-only upstream/main
+
+git switch feature/live2d-gaze-tuning
+git rebase main
+```
+
+解决冲突后：
+
+```powershell
+git add <冲突文件>
+git rebase --continue
+```
+
+更新完成后重新构建：
+
+```powershell
+cargo build --release --manifest-path native/pet_backend/Cargo.toml -p bandori-pet-native -p pet-assets --locked
+python tools/build_ipc.py
+python tools/build_db.py
+python tools/build_audio.py
+```
+
+由于定制分支包含本地提交，上游项目自带的一键 `git pull --ff-only` 更新不可直接使用，应手动执行上述 fetch/rebase。
+
+## 验证
+
+Rust：
+
+```powershell
+cargo test --manifest-path native/pet_backend/Cargo.toml -p pet-behavior -p pet-config --locked
+```
+
+Python：
+
+```powershell
+python -m pip install -r requirements-dev.txt
 $env:QT_QPA_PLATFORM = "offscreen"
 python -m pytest tests -q
 ```
 
-### 自动更新发布约定
+GUI 与原生渲染快速验证：
 
-设置页的「关于」中带有检查更新入口。不同运行方式会自动走对应的更新路径：
-
-| 运行方式 | 更新方式 |
-|----------|----------|
-| `git clone` 后运行源码 | `git fetch` 检查上游，点击更新后执行 `git pull --ff-only`；仅在依赖清单变化时安装 `requirements.txt` |
-| 便携版 exe | 从 GitHub Release 下载最新 `.zip` 或 `.7z`，关闭程序后覆盖当前目录并重启 |
-| Inno Setup EXE 安装包 | 从 GitHub Release 下载最新 `.exe`，校验安装结果后重启 |
-| MSI 安装包 | 从 GitHub Release 下载最新 `.msi`，启动安装器完成升级 |
-| macOS App | 按 CPU 架构下载 `.dmg` 或 `.zip`，替换当前 `.app`、重新签名并重启 |
-
-发布新版本时请同步修改 `bandori_core/app_info.py` 中的 `APP_VERSION`，并在 GitHub Release 上传匹配当前平台的资产，例如：
-
-```text
-BandoriPet-3.0.1-WIN-AMD64.zip
-BandoriPet-3.0.1-WIN-AMD64.7z
-BandoriPet-3.0.1-WIN-AMD64.msi
-BandoriPet-3.0.1-winamd64-setup.exe
-BandoriPet-3.0.1-macos-arm64.dmg
-BandoriPet-3.0.1-macos-x86_64.dmg
+```powershell
+python tools/smoke_native_backend.py --character kasumi --model models/kasumi.zst::live_default/model.json
 ```
 
-Release 标签必须高于旧版 `APP_VERSION`；不要只替换同一版本 Release 的资产，否则已安装客户端会判定为无更新。
+## 许可
 
-如果你要从自己的仓库发布更新，请把 `bandori_core/app_info.py` 里的 `APP_REPOSITORY` 改成发布 Release 的仓库名。
+项目代码基于 [GPLv3](LICENSE) 开源。
 
----
-
-## 🛠️ 技术栈
-
-| 技术 | 用途 |
-|------|------|
-| **PySide6** | Qt for Python 主框架 |
-| **lupa** | LuaJIT 插件运行时 |
-| **PyQt-Fluent-Widgets** | Win11 风格 Fluent Design 组件库 |
-| **PyOpenGL** | OpenGL 渲染后端 |
-| **cx_Freeze** | 打包为独立 exe |
-| **OpenAI / MCP SDK** | LLM API 接入 & MCP 协议扩展 |
-| **sounddevice / soundfile** | TTS 语音合成播放 |
-
----
-
-## 📄 许可
-
-本项目代码基于 [GPLv3](LICENSE) 开源。
-
-角色模型、贴图、动作等资源文件版权归原版权方所有，请勿用于商业用途。
-
----
-
-## 🙏 致谢
-
-- [Live2D Cubism SDK](https://www.live2d.com/)
-- [PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets)
-- 所有为 BanG Dream! 角色模型做出贡献的同人作者们 💙
-
-## ⭐ Star History
-
-[![Star History Chart](https://api.star-history.com/chart?repos=HELPMEEADICE/BANDORI-PET-REV&type=date&theme=dark&legend=top-left&sealed_token=92HgFwLMfA_dw1_sRCIqGIgNmU6LlqR-TuX8ouN6EhWpt-MwYw778h6LPYcQ0vpnlzfLB_Csf1FGzyZjs2JJovIi78-1CMdXeGBvi3l9Rxfwfn5FJhouag)](https://api.star-history.com/chart?repos=HELPMEEADICE/BANDORI-PET-REV&type=date&theme=dark&legend=top-left&sealed_token=92HgFwLMfA_dw1_sRCIqGIgNmU6LlqR-TuX8ouN6EhWpt-MwYw778h6LPYcQ0vpnlzfLB_Csf1FGzyZjs2JJovIi78-1CMdXeGBvi3l9Rxfwfn5FJhouag)
-
----
-
-<p align="center"><strong>キラキラドキドキ！～ ✨</strong></p>
+定制源码仍需遵守原仓库及其第三方组件的许可。角色模型与相关资源版权归原版权方及模型作者所有。
