@@ -911,6 +911,30 @@ class DataManagementPageMixin:
                 )
             )
         )
+        try:
+            self._live2d_visibility_shortcut = normalize_hotkey_sequence(
+                self._cfg.get(
+                    "live2d_visibility_shortcut",
+                    self._live2d_visibility_shortcut,
+                ),
+                allow_empty=True,
+            )
+        except (TypeError, ValueError):
+            self._live2d_visibility_shortcut = (
+                DEFAULT_LIVE2D_VISIBILITY_SHORTCUT
+            )
+        shortcut_editor = getattr(
+            self,
+            "_live2d_visibility_shortcut_edit",
+            None,
+        )
+        if shortcut_editor is not None:
+            shortcut_editor.setKeySequence(
+                QKeySequence.fromString(
+                    self._live2d_visibility_shortcut,
+                    QKeySequence.SequenceFormat.PortableText,
+                )
+            )
         self._emotion_behavior_enabled = bool(self._cfg.get("emotion_behavior_enabled", self._emotion_behavior_enabled))
 
         self._refresh_model_list()

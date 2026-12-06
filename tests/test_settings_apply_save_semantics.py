@@ -128,6 +128,9 @@ class _ApplyHarness(QWidget):
     _current_vsync_setting = SettingsWindow._current_vsync_setting
     _current_gpu_acceleration_setting = SettingsWindow._current_gpu_acceleration_setting
     _current_music_bounce_setting = SettingsWindow._current_music_bounce_setting
+    _current_live2d_visibility_shortcut = (
+        SettingsWindow._current_live2d_visibility_shortcut
+    )
     _config_save_deferred = SettingsWindow._config_save_deferred
 
     def __init__(self):
@@ -153,6 +156,7 @@ class _ApplyHarness(QWidget):
         self._obs_window_capture_compatible = False
         self._chat_window_normal_window = False
         self._hide_live2d_model = False
+        self._live2d_visibility_shortcut = "F1, H"
         self._live2d_idle_actions_enabled = True
         self._live2d_random_actions_enabled = True
         self._live2d_head_tracking_enabled = True

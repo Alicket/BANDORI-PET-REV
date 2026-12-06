@@ -10,6 +10,10 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from bandori_core.app_theme import BANDORI_PRIMARY
+from bandori_core.global_hotkey import (
+    DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+    normalize_hotkey_sequence,
+)
 from bandori_live2d.live2d_click_actions import normalize_click_motion_actions
 from bandori_live2d.live2d_quality import (
     LIVE2D_GAZE_SMOOTHING_DEFAULT_MS,
@@ -293,6 +297,7 @@ DEFAULTS = {
     "game_topmost": False,
     "obs_window_capture_compatible": False,
     "hide_live2d_model": False,
+    "live2d_visibility_shortcut": DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
     "live2d_idle_actions_enabled": True,
     "live2d_random_actions_enabled": True,
     "live2d_quality": "balanced",
@@ -780,6 +785,18 @@ class ConfigManager:
                 )
             )
         )
+        try:
+            self._data["live2d_visibility_shortcut"] = normalize_hotkey_sequence(
+                self._data.get(
+                    "live2d_visibility_shortcut",
+                    DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+                ),
+                allow_empty=True,
+            )
+        except (TypeError, ValueError):
+            self._data["live2d_visibility_shortcut"] = (
+                DEFAULT_LIVE2D_VISIBILITY_SHORTCUT
+            )
         if self._data.get("user_avatar_color") == "#2aabee":
             self._data["user_avatar_color"] = BANDORI_PRIMARY
         self._loaded_data = copy.deepcopy(self._data)

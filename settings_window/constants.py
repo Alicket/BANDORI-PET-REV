@@ -10,15 +10,19 @@ from datetime import datetime
 import bandori_ui.fluent_bootstrap as fluent_bootstrap
 
 fluent_bootstrap.prefer_local_pyside6_fluent_widgets()
+from bandori_core.global_hotkey import (
+    DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+    normalize_hotkey_sequence,
+)
 
 from PySide6.QtCore import Qt, Signal, QThread, QTimer, QPropertyAnimation, QEasingCurve, QVariantAnimation, QPoint, QEvent, QUrl, QRectF, QRect, QSize, QTime
-from PySide6.QtGui import QColor, QPalette, QPixmap, QIcon, QCursor, QPainter, QPainterPath, QPen, QBrush, QIntValidator, QDoubleValidator, QDesktopServices, QFont, QTextCursor, QRegion, QKeyEvent
+from PySide6.QtGui import QColor, QPalette, QPixmap, QIcon, QCursor, QPainter, QPainterPath, QPen, QBrush, QIntValidator, QDoubleValidator, QDesktopServices, QFont, QTextCursor, QRegion, QKeyEvent, QKeySequence
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout,
     QPushButton, QSizePolicy, QScrollArea,
     QLineEdit, QGraphicsOpacityEffect, QGraphicsColorizeEffect, QApplication,
     QTextEdit, QPlainTextEdit, QToolButton, QFileDialog, QMessageBox,
-    QCheckBox,
+    QCheckBox, QKeySequenceEdit,
 )
 from shiboken6 import isValid
 
@@ -236,6 +240,7 @@ DATA_CONFIG_KEYS = {
         "live2d_random_actions_enabled",
         "live2d_head_tracking_enabled",
         "live2d_mutual_gaze_enabled",
+        "live2d_visibility_shortcut",
         "live2d_gaze_smoothing_ms",
         "live2d_gaze_vertical_correction_percent",
         "birthday_tray_notifications_enabled",

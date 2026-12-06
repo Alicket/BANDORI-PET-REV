@@ -4,6 +4,10 @@ import time
 _DETAIL_IMAGE_PIXMAP_CACHE_LIMIT = 8
 
 from bandori_core.process_utils import app_data_dir, clamp_int
+from bandori_core.global_hotkey import (
+    DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+    normalize_hotkey_sequence,
+)
 from bandori_services.network_worker import delete_thread_when_stopped
 from settings_window.constants import *
 from settings_window.widgets import *
@@ -176,6 +180,20 @@ class SettingsWindow(
         self._hide_live2d_model = (
             bool(self._cfg.get("hide_live2d_model", False)) if self._cfg else False
         )
+        try:
+            self._live2d_visibility_shortcut = normalize_hotkey_sequence(
+                self._cfg.get(
+                    "live2d_visibility_shortcut",
+                    DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+                )
+                if self._cfg
+                else DEFAULT_LIVE2D_VISIBILITY_SHORTCUT,
+                allow_empty=True,
+            )
+        except ValueError:
+            self._live2d_visibility_shortcut = (
+                DEFAULT_LIVE2D_VISIBILITY_SHORTCUT
+            )
         self._live2d_idle_actions_enabled = (
             bool(self._cfg.get("live2d_idle_actions_enabled", True)) if self._cfg else True
         )
@@ -3142,6 +3160,31 @@ class SettingsWindow(
             return bool(self._gpu_acceleration_switch.isChecked())
         return bool(self._gpu_acceleration)
 
+    def _current_live2d_visibility_shortcut(self) -> str | None:
+        editor = getattr(self, "_live2d_visibility_shortcut_edit", None)
+        value = (
+            editor.keySequence().toString(QKeySequence.SequenceFormat.PortableText)
+            if editor is not None
+            else self._live2d_visibility_shortcut
+        )
+        try:
+            return normalize_hotkey_sequence(value, allow_empty=True)
+        except ValueError:
+            return None
+
+    def _reset_live2d_visibility_shortcut(self):
+        self._live2d_visibility_shortcut = (
+            DEFAULT_LIVE2D_VISIBILITY_SHORTCUT
+        )
+        editor = getattr(self, "_live2d_visibility_shortcut_edit", None)
+        if editor is not None:
+            editor.setKeySequence(
+                QKeySequence.fromString(
+                    self._live2d_visibility_shortcut,
+                    QKeySequence.SequenceFormat.PortableText,
+                )
+            )
+
     def _on_apply(self):
         if self._launched:
             return
@@ -3160,6 +3203,24 @@ class SettingsWindow(
                 parent=self,
             )
             return
+        visibility_shortcut = self._current_live2d_visibility_shortcut()
+        if visibility_shortcut is None:
+            self._launched = False
+            InfoBar.error(
+                _tr(
+                    "SettingsWindow.visibility_shortcut_invalid_title",
+                    default="快捷键无效",
+                ),
+                _tr(
+                    "SettingsWindow.visibility_shortcut_invalid_content",
+                    default="请录入一到两个有效按键，或清空以禁用快捷键。",
+                ),
+                duration=3500,
+                position=InfoBarPosition.TOP,
+                parent=self,
+            )
+            return
+        self._live2d_visibility_shortcut = visibility_shortcut
         if not self._apply_auto_start_setting():
             self._launched = False
             return
@@ -3219,6 +3280,7 @@ class SettingsWindow(
             "obs_window_capture_compatible": self._obs_window_capture_compatible_switch.isChecked(),
             "chat_window_normal_window": self._chat_window_normal_window_switch.isChecked(),
             "hide_live2d_model": self._hide_live2d_model_switch.isChecked(),
+            "live2d_visibility_shortcut": self._live2d_visibility_shortcut,
             "live2d_idle_actions_enabled": self._live2d_idle_actions_enabled,
             "live2d_random_actions_enabled": self._live2d_random_actions_enabled,
             "live2d_head_tracking_enabled": self._live2d_head_tracking_enabled,
@@ -3299,6 +3361,10 @@ class SettingsWindow(
             )
             self._cfg.set("chat_window_normal_window", settings["chat_window_normal_window"])
             self._cfg.set("hide_live2d_model", settings["hide_live2d_model"])
+            self._cfg.set(
+                "live2d_visibility_shortcut",
+                settings["live2d_visibility_shortcut"],
+            )
             self._cfg.set("live2d_idle_actions_enabled", settings["live2d_idle_actions_enabled"])
             self._cfg.set("live2d_random_actions_enabled", settings["live2d_random_actions_enabled"])
             self._cfg.set("live2d_head_tracking_enabled", settings["live2d_head_tracking_enabled"])
@@ -3353,6 +3419,13 @@ class SettingsWindow(
         self.exit_requested.connect(lambda: send_line("EXIT"))
 
     def apply_remote_settings(self, data: dict):
+        if "hide_live2d_model" in data:
+            self._hide_live2d_model = bool(data.get("hide_live2d_model"))
+            switch = getattr(self, "_hide_live2d_model_switch", None)
+            if switch is not None:
+                switch.blockSignals(True)
+                switch.setChecked(self._hide_live2d_model)
+                switch.blockSignals(False)
         self._apply_reminder_remote_settings(data)
         self._apply_screen_awareness_remote_settings(data)
 
@@ -3417,6 +3490,56 @@ class SettingsWindow(
         hide_live2d_row.addStretch()
         hide_live2d_row.addWidget(self._hide_live2d_model_switch)
         layout.addLayout(hide_live2d_row)
+
+        visibility_shortcut_label = BodyLabel(
+            _tr(
+                "SettingsWindow.side_live2d_visibility_shortcut",
+                default="Live2D 显示快捷键",
+            ),
+            panel,
+        )
+        visibility_shortcut_hint = BodyLabel(
+            _tr(
+                "SettingsWindow.side_live2d_visibility_shortcut_hint",
+                default=(
+                    "点击输入框后依次按键；两步快捷键会显示为 "
+                    "F1, H。清空可禁用。"
+                ),
+            ),
+            panel,
+        )
+        visibility_shortcut_hint.setWordWrap(True)
+        layout.addWidget(visibility_shortcut_label)
+        visibility_shortcut_row = QHBoxLayout()
+        visibility_shortcut_row.setContentsMargins(0, 0, 0, 0)
+        visibility_shortcut_row.setSpacing(8)
+        self._live2d_visibility_shortcut_edit = QKeySequenceEdit(panel)
+        self._live2d_visibility_shortcut_edit.setMaximumSequenceLength(2)
+        self._live2d_visibility_shortcut_edit.setClearButtonEnabled(True)
+        self._live2d_visibility_shortcut_edit.setKeySequence(
+            QKeySequence.fromString(
+                self._live2d_visibility_shortcut,
+                QKeySequence.SequenceFormat.PortableText,
+            )
+        )
+        visibility_shortcut_row.addWidget(
+            self._live2d_visibility_shortcut_edit,
+            1,
+        )
+        visibility_shortcut_reset = TransparentPushButton(
+            FluentIcon.SYNC,
+            _tr(
+                "SettingsWindow.side_live2d_visibility_shortcut_reset",
+                default="恢复默认",
+            ),
+            panel,
+        )
+        visibility_shortcut_reset.clicked.connect(
+            self._reset_live2d_visibility_shortcut
+        )
+        visibility_shortcut_row.addWidget(visibility_shortcut_reset)
+        layout.addLayout(visibility_shortcut_row)
+        layout.addWidget(visibility_shortcut_hint)
 
         auto_start_label = BodyLabel(_tr("SettingsWindow.side_auto_start"), panel)
         self._auto_start_switch = SwitchButton(panel)

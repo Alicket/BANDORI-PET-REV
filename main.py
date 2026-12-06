@@ -430,6 +430,7 @@ def main():
                 queue.close()
 
     native_services_ref = {}
+    visibility_hotkey_ref = {}
 
     def broadcast_ipc_line(line: str, exclude_peer_id: str = ""):
         services = native_services_ref.get("services")
@@ -1308,6 +1309,11 @@ def main():
             ("chat_attachment_auto_cleanup_enabled", "chat_attachment_auto_cleanup_enabled", False),
             ("chat_attachment_retention_days", "chat_attachment_retention_days", 30),
             ("hide_live2d_model", "hide_live2d_model", False),
+            (
+                "live2d_visibility_shortcut",
+                "live2d_visibility_shortcut",
+                DEFAULTS["live2d_visibility_shortcut"],
+            ),
             ("live2d_idle_actions_enabled", "live2d_idle_actions_enabled", True),
             ("live2d_random_actions_enabled", "live2d_random_actions_enabled", True),
             ("live2d_head_tracking_enabled", "live2d_head_tracking_enabled", True),
@@ -1438,6 +1444,18 @@ def main():
                 value = bool(value)
             elif cfg_key == "moc3_visible_height":
                 value = clamp_moc3_visible_height(value, default)
+            elif cfg_key == "live2d_visibility_shortcut":
+                from bandori_core.global_hotkey import (
+                    normalize_hotkey_sequence,
+                )
+
+                try:
+                    value = normalize_hotkey_sequence(
+                        value,
+                        allow_empty=True,
+                    )
+                except (TypeError, ValueError):
+                    value = default
             pet_window_ref[ref_key] = value
         if language:
             cfg.set("language", language)
@@ -1470,6 +1488,14 @@ def main():
             cfg.set("character", selected_char)
             cfg.set("costume", selected_costume)
         cfg.save()
+        hotkey_monitor = visibility_hotkey_ref.get("monitor")
+        if hotkey_monitor is not None:
+            hotkey_monitor.set_sequence(
+                str(pet_window_ref.get(
+                    "live2d_visibility_shortcut",
+                    DEFAULTS["live2d_visibility_shortcut"],
+                ))
+            )
         if pet_relaunch_requested:
             pet_window_ref["suppress_next_model_relaunch"] = (selected_char, selected_costume)
             launch_pet(persist_config=False)
@@ -1492,6 +1518,26 @@ def main():
                 scheduler.reload()
             if data.get("screen_awareness_test_requested"):
                 scheduler.trigger_screen_awareness_now()
+
+    def toggle_live2d_visibility():
+        hidden = not bool(
+            pet_window_ref.get(
+                "hide_live2d_model",
+                cfg.get("hide_live2d_model", False),
+            )
+        )
+        cfg.load()
+        cfg.set("hide_live2d_model", hidden)
+        if not cfg.save():
+            return
+        pet_window_ref["hide_live2d_model"] = hidden
+        broadcast_ipc_line(
+            "SETTINGS\t"
+            + json.dumps(
+                {"hide_live2d_model": hidden},
+                ensure_ascii=False,
+            )
+        )
 
     def launch_pet(persist_config=True, *, rescan_models=True):
         nonlocal mgr
@@ -1909,6 +1955,19 @@ def main():
     plugin_supervisor.contributions_changed.connect(refresh_plugin_tray_actions)
     refresh_plugin_tray_actions()
     init_ipc_server()
+
+    from bandori_core.global_hotkey import GlobalHotkeyMonitor
+    visibility_hotkey = GlobalHotkeyMonitor(app)
+    visibility_hotkey.set_sequence(
+        str(cfg.get(
+            "live2d_visibility_shortcut",
+            DEFAULTS["live2d_visibility_shortcut"],
+        ))
+    )
+    visibility_hotkey.triggered.connect(toggle_live2d_visibility)
+    visibility_hotkey.start()
+    visibility_hotkey_ref["monitor"] = visibility_hotkey
+    app.aboutToQuit.connect(visibility_hotkey.stop)
 
     # Start the visible UI as soon as the tray and IPC queues are ready. The
     # manager above has already performed the authoritative startup scan, so a
